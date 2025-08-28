@@ -1,0 +1,454 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Employee Offboarding & Severance Calculator</title><script src="https://cdn.tailwindcss.com"></script><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"><style>body{font-family:Inter,sans-serif}</style></head><body class="bg-gray-50 text-gray-800"><div class="container mx-auto p-4 md:p-8 max-w-4xl"><header class="text-center mb-8"><h1 class="text-3xl md:text-4xl font-bold text-gray-900">Employee Offboarding & Severance Calculator</h1><p class="text-gray-600 mt-2">Calculate the last employment date, last physical day, and severance pay.</p></header><main class="grid grid-cols-1 md:grid-cols-2 gap-8"><div class="bg-white p-6 rounded-lg shadow-md"><h2 class="text-xl font-semibold mb-4 border-b pb-2">Resignation</h2><div class="space-y-4"><div><label for="resignationDate" class="block text-sm font-medium text-gray-700">Resignation Date</label><input type="date" id="resignationDate" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-300 focus:ring focus:ring-indigo-200 focus:ring-opacity-50"></div><div><label for="noticePeriodValue" class="block text-sm font-medium text-gray-700">Notice Period</label><div class="flex items-center space-x-2 mt-1"><input type="number" id="noticePeriodValue" value="1" min="1" class="block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-300 focus:ring focus:ring-indigo-200 focus:ring-opacity-50"><select id="noticePeriodUnit" class="block w-auto rounded-md border-gray-300 shadow-sm focus:border-indigo-300 focus:ring focus:ring-indigo-200 focus:ring-opacity-50"><option value="months">Months</option><option value="weeks">Weeks</option></select></div></div><div><label for="balanceLeave" class="block text-sm font-medium text-gray-700">Balance Leave Days</label><input type="number" id="balanceLeave" value="0" min="0" step="0.1" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-300 focus:ring focus:ring-indigo-200 focus:ring-opacity-50"></div><button id="calculateBtn" class="w-full bg-indigo-600 text-white font-semibold py-2 px-4 rounded-md hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500">Calculate Resignation</button></div><div id="results" class="mt-6 hidden"><h3 class="text-xl font-semibold mb-2 border-t pt-4">Resignation Results</h3><div id="optionA" class="mt-4 p-4 border rounded-lg bg-gray-50"><h4 class="font-bold text-gray-800">Option A: Balance leave to be encashed</h4><div class="text-sm space-y-1 mt-2"><p><strong>Resignation date:</strong><span id="resignationDateA"></span></p><p><strong>Notice period:</strong><span id="noticePeriodA"></span></p><p><strong>Prorated leave balance:</strong><span id="leaveBalanceA"></span></p><p><strong>Last physical date:</strong><span id="lastPhysicalDateA" class="font-semibold text-indigo-700"></span></p><p><strong>Last employment date:</strong><span id="lastEmploymentDateA" class="font-semibold text-indigo-700"></span></p><div id="salaryReleaseA" class="font-semibold text-indigo-700"></div></div></div><div id="optionB" class="mt-4 p-4 border rounded-lg bg-gray-50"><h4 class="font-bold text-gray-800">Option B: Balance leave used to offset</h4><div class="text-sm space-y-1 mt-2"><p><strong>Resignation date:</strong><span id="resignationDateB"></span></p><p><strong>Notice period:</strong><span id="noticePeriodB"></span></p><p><strong>Prorated leave balance:</strong><span id="leaveBalanceB"></span></p><p><strong>Last physical date:</strong><span id="lastPhysicalDateB" class="font-semibold text-teal-700"></span></p><p><strong>Last employment date:</strong><span id="lastEmploymentDateB" class="font-semibold text-teal-700"></span></p><div id="salaryReleaseB" class="font-semibold text-teal-700"></div></div></div></div><div id="error-message" class="mt-4 text-red-500 text-sm hidden"></div></div><div class="bg-white p-6 rounded-lg shadow-md"><h2 class="text-xl font-semibold mb-4 border-b pb-2">Involuntary Termination</h2><div class="space-y-4"><div><label for="startDate" class="block text-sm font-medium text-gray-700">Start Working Date</label><input type="date" id="startDate" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-300 focus:ring focus:ring-indigo-200 focus:ring-opacity-50"></div><div><label for="terminationDate" class="block text-sm font-medium text-gray-700">Termination Date</label><input type="date" id="terminationDate" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-300 focus:ring focus:ring-indigo-200 focus:ring-opacity-50"></div><button id="calculateSeveranceBtn" class="w-full bg-orange-600 text-white font-semibold py-2 px-4 rounded-md hover:bg-orange-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-orange-500">Calculate Severance Pay</button></div><div id="termination-results" class="mt-6 hidden"><h3 class="text-xl font-semibold mb-2 border-t pt-4">Severance Pay Results</h3><div id="severance-pay-summary" class="mt-4 p-4 border rounded-lg bg-gray-50"><div class="text-sm space-y-1"><p><strong>Working Duration:</strong><span id="workingDuration"></span></p><p><strong>Severance Pay:</strong><span id="severancePay" class="font-semibold text-orange-700"></span></p></div></div></div><div id="termination-error" class="mt-4 text-red-500 text-sm hidden"></div></div><div class="bg-white p-6 rounded-lg shadow-md md:col-span-2"><h2 class="text-xl font-semibold mb-4 border-b pb-2">Public Holidays</h2><div class="space-y-2 mb-4"><p class="text-sm font-medium text-gray-700">Easy Holiday Loading</p><button id="loadDefaultsBtn" class="w-full bg-teal-600 text-white font-semibold py-2 px-4 rounded-md hover:bg-teal-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-teal-500">Load Thai Holidays (2024-2026)</button></div><div class="space-y-2 border-t pt-4"><p class="text-sm font-medium text-gray-700">Add a Single Holiday</p><div class="flex flex-col sm:flex-row space-y-2 sm:space-y-0 sm:space-x-2"><input type="date" id="newHolidayDate" class="block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-300 focus:ring focus:ring-indigo-200 focus:ring-opacity-50"> <input type="text" id="newHolidayName" placeholder="Holiday Name" class="block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-300 focus:ring focus:ring-indigo-200 focus:ring-opacity-50"></div><button id="addHolidayBtn" class="w-full mt-2 bg-indigo-500 text-white font-semibold py-2 px-4 rounded-md hover:bg-indigo-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500">Add Holiday</button></div><div id="holidayList" class="mt-4 max-h-60 overflow-y-auto space-y-2"></div></div></main></div><script>document.addEventListener('DOMContentLoaded', function () {
+            // --- DOM Element References ---
+            // Grabbing all the necessary HTML elements to interact with them in the script.
+            const resignationDateEl = document.getElementById('resignationDate');
+            const noticePeriodValueEl = document.getElementById('noticePeriodValue');
+            const noticePeriodUnitEl = document.getElementById('noticePeriodUnit');
+            const balanceLeaveEl = document.getElementById('balanceLeave');
+            const calculateBtn = document.getElementById('calculateBtn');
+            const resultsEl = document.getElementById('results');
+            const errorMessageEl = document.getElementById('error-message');
+            // Elements for displaying Option A results
+            const resignationDateAEl = document.getElementById('resignationDateA');
+            const noticePeriodAEl = document.getElementById('noticePeriodA');
+            const leaveBalanceAEl = document.getElementById('leaveBalanceA');
+            const lastPhysicalDateAEl = document.getElementById('lastPhysicalDateA');
+            const lastEmploymentDateAEl = document.getElementById('lastEmploymentDateA');
+            const salaryReleaseAEl = document.getElementById('salaryReleaseA');
+            // Elements for displaying Option B results
+            const resignationDateBEl = document.getElementById('resignationDateB');
+            const noticePeriodBEl = document.getElementById('noticePeriodB');
+            const leaveBalanceBEl = document.getElementById('leaveBalanceB');
+            const lastPhysicalDateBEl = document.getElementById('lastPhysicalDateB');
+            const lastEmploymentDateBEl = document.getElementById('lastEmploymentDateB');
+            const salaryReleaseBEl = document.getElementById('salaryReleaseB');
+            // Elements for termination calculation
+            const startDateEl = document.getElementById('startDate');
+            const terminationDateEl = document.getElementById('terminationDate');
+            const calculateSeveranceBtn = document.getElementById('calculateSeveranceBtn');
+            const terminationResultsEl = document.getElementById('termination-results');
+            const workingDurationEl = document.getElementById('workingDuration');
+            const severancePayEl = document.getElementById('severancePay');
+            const terminationErrorEl = document.getElementById('termination-error');
+            // Elements for holiday management
+            const newHolidayDateEl = document.getElementById('newHolidayDate');
+            const newHolidayNameEl = document.getElementById('newHolidayName');
+            const addHolidayBtn = document.getElementById('addHolidayBtn');
+            const loadDefaultsBtn = document.getElementById('loadDefaultsBtn');
+            const holidayListEl = document.getElementById('holidayList');
+
+            // --- Data Store ---
+            let publicHolidays = [];
+            // Predefined list of Thai public holidays for 2024, 2025, and 2026.
+            const thaiHolidaysPreset = [
+                // 2024
+                { date: '2024-01-01', name: "New Year's Day" },
+                { date: '2024-02-26', name: 'Substitution for Makha Bucha Day' },
+                { date: '2024-04-08', name: 'Substitution for Chakri Memorial Day' },
+                { date: '2024-04-15', name: 'Songkran Festival' },
+                { date: '2024-04-16', name: 'Substitution for Songkran Festival' },
+                { date: '2024-05-01', name: 'National Labour Day' },
+                { date: '2024-05-06', name: 'Substitution for Coronation Day' },
+                { date: '2024-05-22', name: 'Visakha Bucha Day' },
+                { date: '2024-06-03', name: "H.M. Queen Suthida's Birthday" },
+                { date: '2024-07-22', name: 'Substitution for Asarnha Bucha Day' },
+                { date: '2024-07-29', name: "Substitution for H.M. King Maha Vajiralongkorn's Birthday" },
+                { date: '2024-08-12', name: "H.M. Queen Sirikit's Birthday / Mother's Day" },
+                { date: '2024-10-14', name: "Substitution for H.M. King Bhumibol Adulyadej's Memorial Day" },
+                { date: '2024-10-23', name: 'Chulalongkorn Day' },
+                { date: '2024-12-05', name: "H.M. King Bhumibol Adulyadej's Birthday / National Day / Father's Day" },
+                { date: '2024-12-10', name: 'Constitution Day' },
+                { date: '2024-12-31', name: "New Year's Eve" },
+                // 2025
+                { date: '2025-01-01', name: "New Year's Day" },
+                { date: '2025-02-12', name: 'Makha Bucha Day' },
+                { date: '2025-04-07', name: 'Substitution for Chakri Memorial Day' },
+                { date: '2025-04-14', name: 'Songkran Festival' },
+                { date: '2025-04-15', name: 'Songkran Festival' },
+                { date: '2025-05-01', name: 'National Labour Day' },
+                { date: '2025-05-05', name: 'Substitution for Coronation Day' },
+                { date: '2025-05-12', name: 'Substitution for Visakha Bucha Day' },
+                { date: '2025-06-02', name: 'Special Holiday' },
+                { date: '2025-06-03', name: "H.M. Queen Suthida's Birthday" },
+                { date: '2025-07-10', name: 'Asarnha Bucha Day' },
+                { date: '2025-07-28', name: "H.M. King Maha Vajiralongkorn's Birthday" },
+                { date: '2025-08-11', name: 'Special Holiday' },
+                { date: '2025-08-12', name: "H.M. Queen Sirikit's Birthday / Mother's Day" },
+                { date: '2025-10-13', name: "H.M. King Bhumibol Adulyadej's Memorial Day" },
+                { date: '2025-10-23', name: 'Chulalongkorn Day' },
+                { date: '2025-12-05', name: "H.M. King Bhumibol Adulyadej's Birthday / National Day / Father's Day" },
+                { date: '2025-12-10', name: 'Constitution Day' },
+                { date: '2025-12-31', name: "New Year's Eve" },
+                // 2026
+                { date: '2026-01-01', name: "New Year's Day" },
+                { date: '2026-01-02', name: 'Special Holiday' },
+                { date: '2026-03-03', name: 'Makha Bucha Day' },
+                { date: '2026-04-06', name: 'Chakri Memorial Day' },
+                { date: '2026-04-13', name: 'Songkran Festival' },
+                { date: '2026-04-14', name: 'Songkran Holiday' },
+                { date: '2026-04-15', name: 'Songkran Holiday' },
+                { date: '2026-05-01', name: 'National Labour Day' },
+                { date: '2026-05-04', name: 'Coronation Day' },
+                { date: '2026-05-31', name: 'Visakha Bucha Day' },
+                { date: '2026-06-01', name: 'Day off for Visakha Bucha' },
+                { date: '2026-06-03', name: "H.M. Queen Suthida's Birthday" },
+                { date: '2026-07-28', name: "H.M. King Maha Vajiralongkorn's Birthday" },
+                { date: '2026-07-29', name: 'Asarnha Bucha Day' },
+                { date: '2026-10-13', name: "H.M. King Bhumibol Adulyadej's Memorial Day" },
+                { date: '2026-10-23', name: 'Chulalongkorn Day' },
+                { date: '2026-12-05', name: "H.M. King Bhumibol Adulyadej's Birthday / National Day / Father's Day" },
+                { date: '2026-12-07', name: "Substitution for H.M. King Bhumibol Adulyadej's Birthday" },
+                { date: '2026-12-10', name: 'Constitution Day' },
+                { date: '2026-12-31', name: "New Year's Eve" },
+            ];
+
+            // --- Functions ---
+            
+            // Saves the current holidays array to local storage for persistence.
+            function saveHolidays() {
+                localStorage.setItem('storedPublicHolidays', JSON.stringify(publicHolidays));
+            }
+
+            // Loads holidays from local storage, or initializes an empty array if none exist.
+            function loadHolidays() {
+                const storedHolidays = localStorage.getItem('storedPublicHolidays');
+                if (storedHolidays) {
+                    publicHolidays = JSON.parse(storedHolidays);
+                } else {
+                    publicHolidays = [];
+                }
+                renderHolidays();
+            }
+
+            // Populates the holidays array with the predefined Thai holidays.
+            function loadPresetHolidays() {
+                const holidaysToAdd = [];
+                thaiHolidaysPreset.forEach(holiday => {
+                    holidaysToAdd.push(holiday);
+                    const [year, month, day] = holiday.date.split('-').map(Number);
+                    const holidayDateObj = new Date(Date.UTC(year, month - 1, day));
+                    if (holidayDateObj.getUTCDay() === 0) { // It's a Sunday
+                        const replacementDate = new Date(holidayDateObj);
+                        replacementDate.setUTCDate(replacementDate.getUTCDate() + 1);
+                        holidaysToAdd.push({
+                            date: formatDate(replacementDate),
+                            name: `${holiday.name} (Replacement)`
+                        });
+                    }
+                });
+                holidaysToAdd.forEach(holidayToAdd => {
+                    if (!publicHolidays.some(existing => existing.date === holidayToAdd.date)) {
+                        publicHolidays.push(holidayToAdd);
+                    }
+                });
+                renderHolidays();
+                saveHolidays();
+            }
+
+            // Formats a Date object into a 'YYYY-MM-DD' string.
+            function formatDate(date) {
+                const year = date.getFullYear();
+                const month = String(date.getMonth() + 1).padStart(2, '0');
+                const day = String(date.getDate()).padStart(2, '0');
+                return `${year}-${month}-${day}`;
+            }
+            
+            // Formats a Date object into a readable string like '1 January 2024 (Monday)'.
+            function formatCustomDate(date) {
+                const days = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+                const months = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+                const dayOfMonth = date.getDate();
+                const month = months[date.getMonth()];
+                const year = date.getFullYear();
+                const dayOfWeek = days[date.getDay()];
+                return `${dayOfMonth} ${month} ${year} (${dayOfWeek})`;
+            }
+
+            // Formats a Date object for salary release display.
+            function formatSalaryDate(date) {
+                const months = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+                const dayOfMonth = date.getDate();
+                const month = months[date.getMonth()];
+                const year = date.getFullYear();
+                return `${dayOfMonth} ${month} ${year}`;
+            }
+
+            // Renders the list of public holidays on the page.
+            function renderHolidays() {
+                const days = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+                holidayListEl.innerHTML = '';
+                publicHolidays.sort((a, b) => a.date.localeCompare(b.date));
+                publicHolidays.forEach(holiday => {
+                    const [year, month, day] = holiday.date.split('-').map(Number);
+                    const holidayDateObj = new Date(Date.UTC(year, month - 1, day));
+                    const dayOfWeek = days[holidayDateObj.getUTCDay()];
+                    const holidayItem = document.createElement('div');
+                    holidayItem.className = 'flex justify-between items-center bg-gray-100 p-2 rounded-md text-sm';
+                    holidayItem.innerHTML = `
+                        <span><strong>${holiday.date}</strong> - ${holiday.name} (${dayOfWeek})</span>
+                        <button data-holiday-date="${holiday.date}" class="remove-holiday-btn text-red-500 hover:text-red-700 font-bold text-lg px-2">&times;</button>
+                    `;
+                    holidayListEl.appendChild(holidayItem);
+                });
+            }
+
+            // Adds a single holiday from the user input fields.
+            function addSingleHoliday() {
+                hideError();
+                const dateStr = newHolidayDateEl.value;
+                const name = newHolidayNameEl.value.trim();
+                if (!dateStr || !name) {
+                    showError("Please provide both a date and a name for the holiday.");
+                    return;
+                }
+                if (publicHolidays.some(h => h.date === dateStr)) {
+                    showError("This holiday date already exists.");
+                    return;
+                }
+                publicHolidays.push({ date: dateStr, name: name });
+                const [year, month, day] = dateStr.split('-').map(Number);
+                const dateObj = new Date(Date.UTC(year, month - 1, day));
+                if (dateObj.getUTCDay() === 0) { // Sunday
+                    const replacementDate = new Date(dateObj);
+                    replacementDate.setUTCDate(replacementDate.getUTCDate() + 1);
+                    const replacementDateStr = formatDate(replacementDate);
+                    const replacementName = `${name} (Replacement)`;
+                    if (!publicHolidays.some(h => h.date === replacementDateStr)) {
+                        publicHolidays.push({ date: replacementDateStr, name: replacementName });
+                    }
+                }
+                renderHolidays();
+                saveHolidays();
+                newHolidayDateEl.value = '';
+                newHolidayNameEl.value = '';
+            }
+
+            // Removes a holiday from the list based on its date.
+            function removeHoliday(holidayDateToRemove) {
+                publicHolidays = publicHolidays.filter(h => h.date !== holidayDateToRemove);
+                renderHolidays();
+                saveHolidays();
+            }
+            
+            // Shows an error message in the designated area.
+            function showError(message) {
+                errorMessageEl.textContent = message;
+                errorMessageEl.classList.remove('hidden');
+            }
+
+            // Hides the error message.
+            function hideError() {
+                errorMessageEl.classList.add('hidden');
+            }
+
+            // Shows a termination error message.
+            function showTerminationError(message) {
+                terminationErrorEl.textContent = message;
+                terminationErrorEl.classList.remove('hidden');
+            }
+
+            // Hides a termination error message.
+            function hideTerminationError() {
+                terminationErrorEl.classList.add('hidden');
+            }
+
+            // Checks if a given date is a non-working day (weekend or public holiday).
+            function isNonWorkingDay(date) {
+                const dayOfWeek = date.getDay();
+                const isWeekend = dayOfWeek === 0 || dayOfWeek === 6;
+                const isPublicHoliday = publicHolidays.some(h => h.date === formatDate(date));
+                return isWeekend || isPublicHoliday;
+            }
+
+            // Calculates the approximate salary release date(s) based on last physical and employment dates.
+            function calculateSalaryRelease(lastPhysicalDay, lastEmploymentDate) {
+                let html = '';
+                const physicalMonth = lastPhysicalDay.getMonth();
+                const employmentMonth = lastEmploymentDate.getMonth();
+
+                if (physicalMonth !== employmentMonth) {
+                    // Two payments needed if last physical day is in a different month than the last employment date
+                    let firstPaymentDate = new Date(lastPhysicalDay);
+                    let firstPaymentNote = '';
+                    if (lastPhysicalDay.getDate() > 20) {
+                        firstPaymentDate.setMonth(firstPaymentDate.getMonth() + 1, 7);
+                        firstPaymentNote = ' (after standard payroll)';
+                    } else {
+                        firstPaymentDate.setDate(26);
+                    }
+                    const firstPaymentMonthName = lastPhysicalDay.toLocaleString('default', { month: 'long' });
+                    html += `<p class="font-normal mt-1"><strong>${firstPaymentMonthName} Salary release date:</strong> <span class="font-semibold">${formatSalaryDate(firstPaymentDate)}${firstPaymentNote}</span></p>`;
+
+                    let finalPaymentDate = new Date(lastEmploymentDate);
+                    let finalPaymentNote = '';
+                    if (lastEmploymentDate.getDate() > 20) {
+                        finalPaymentDate.setMonth(finalPaymentDate.getMonth() + 1, 7);
+                        finalPaymentNote = ' (after standard payroll)';
+                    } else {
+                        finalPaymentDate.setDate(26);
+                    }
+                    html += `<p class="font-normal"><strong>Final Salary release date:</strong> <span class="font-semibold">${formatSalaryDate(finalPaymentDate)}${finalPaymentNote}</span></p>`;
+                } else {
+                    // Single payment if both dates are in the same month
+                    let finalPaymentDate = new Date(lastPhysicalDay);
+                    let finalPaymentNote = '';
+                     if (lastPhysicalDay.getDate() > 20) {
+                        finalPaymentDate.setMonth(finalPaymentDate.getMonth() + 1, 7);
+                        finalPaymentNote = ' (after standard payroll)';
+                    } else {
+                        finalPaymentDate.setDate(26);
+                    }
+                    html = `<p class="font-normal mt-1"><strong>Final Salary release date:</strong> <span class="font-semibold">${formatSalaryDate(finalPaymentDate)}${finalPaymentNote}</span></p>`;
+                }
+                return html;
+            }
+
+            // Main function to calculate and display the resignation results.
+            function calculateLastDay() {
+                hideError();
+                const resignationDateStr = resignationDateEl.value;
+                const noticePeriodValue = parseInt(noticePeriodValueEl.value, 10);
+                const noticePeriodUnit = noticePeriodUnitEl.value;
+                const balanceLeave = parseFloat(balanceLeaveEl.value) || 0;
+
+                // Input validation
+                if (!resignationDateStr || isNaN(noticePeriodValue) || noticePeriodValue <= 0) {
+                    showError("Please enter a valid resignation date and notice period.");
+                    resultsEl.classList.add('hidden');
+                    return;
+                }
+                if (balanceLeave < 0) {
+                    showError("Balance leave cannot be negative.");
+                    resultsEl.classList.add('hidden');
+                    return;
+                }
+
+                // Parse the resignation date from the input
+                const [year, month, day] = resignationDateStr.split('-').map(Number);
+                const resignationDate = new Date(year, month - 1, day);
+
+                // --- Common Calculations ---
+                // Calculate the last employment date based on notice period.
+                let lastEmploymentDate = new Date(resignationDate);
+                if (noticePeriodUnit === 'months') {
+                    lastEmploymentDate.setMonth(lastEmploymentDate.getMonth() + noticePeriodValue);
+                } else {
+                    lastEmploymentDate.setDate(lastEmploymentDate.getDate() + (noticePeriodValue * 7));
+                }
+                lastEmploymentDate.setDate(lastEmploymentDate.getDate() - 1);
+
+                // --- Option A: Encash Leave ---
+                // Find the last physical day without offsetting leave.
+                let lastPhysicalDayA = new Date(lastEmploymentDate);
+                while (isNonWorkingDay(lastPhysicalDayA)) {
+                    lastPhysicalDayA.setDate(lastPhysicalDayA.getDate() - 1);
+                }
+                
+                // Display results for Option A
+                resignationDateAEl.textContent = formatCustomDate(resignationDate);
+                noticePeriodAEl.textContent = `${noticePeriodValue} ${noticePeriodUnit}`;
+                leaveBalanceAEl.textContent = `${balanceLeave.toFixed(1)} days (Encashed)`;
+                lastPhysicalDateAEl.textContent = formatCustomDate(lastPhysicalDayA);
+                lastEmploymentDateAEl.textContent = formatCustomDate(lastEmploymentDate);
+                salaryReleaseAEl.innerHTML = calculateSalaryRelease(lastPhysicalDayA, lastEmploymentDate);
+
+                // --- Option B: Offset Leave ---
+                // Calculate how many full days of leave can be used to offset
+                const fullLeaveDaysToOffset = Math.floor(balanceLeave);
+                const remainingLeaveToEncash = balanceLeave - fullLeaveDaysToOffset;
+
+                // Find the new last physical day by subtracting the offset days.
+                let lastPhysicalDayB = new Date(lastPhysicalDayA);
+                for (let i = 0; i < fullLeaveDaysToOffset; i++) {
+                    lastPhysicalDayB.setDate(lastPhysicalDayB.getDate() - 1);
+                    while (isNonWorkingDay(lastPhysicalDayB)) {
+                        lastPhysicalDayB.setDate(lastPhysicalDayB.getDate() - 1);
+                    }
+                }
+                
+                // Display results for Option B
+                resignationDateBEl.textContent = formatCustomDate(resignationDate);
+                noticePeriodBEl.textContent = `${noticePeriodValue} ${noticePeriodUnit}`;
+                if (remainingLeaveToEncash > 0) {
+                    leaveBalanceBEl.textContent = `${balanceLeave.toFixed(1)} days (${fullLeaveDaysToOffset} days used to offset, ${remainingLeaveToEncash.toFixed(1)} days encashed)`;
+                } else {
+                    leaveBalanceBEl.textContent = `${balanceLeave.toFixed(1)} days (Used to offset)`;
+                }
+                lastPhysicalDateBEl.textContent = formatCustomDate(lastPhysicalDayB);
+                lastEmploymentDateBEl.textContent = formatCustomDate(lastEmploymentDate);
+                salaryReleaseBEl.innerHTML = calculateSalaryRelease(lastPhysicalDayB, lastEmploymentDate);
+
+                resultsEl.classList.remove('hidden');
+            }
+
+            // Function to calculate severance pay based on years of service.
+            function calculateSeverancePay() {
+                hideTerminationError();
+                const startDateStr = startDateEl.value;
+                const terminationDateStr = terminationDateEl.value;
+
+                if (!startDateStr || !terminationDateStr) {
+                    showTerminationError("Please provide both a start date and a termination date.");
+                    terminationResultsEl.classList.add('hidden');
+                    return;
+                }
+
+                const startDate = new Date(startDateStr);
+                const terminationDate = new Date(terminationDateStr);
+                const millisecondsPerDay = 1000 * 60 * 60 * 24;
+
+                if (terminationDate < startDate) {
+                    showTerminationError("Termination date cannot be before the start date.");
+                    terminationResultsEl.classList.add('hidden');
+                    return;
+                }
+
+                const workingDurationMs = terminationDate.getTime() - startDate.getTime();
+                const workingDurationDays = Math.floor(workingDurationMs / millisecondsPerDay);
+
+                let workingDurationYears = 0;
+                let severanceDays = 0;
+
+                const daysInYear = 365.25; // Account for leap years
+                workingDurationYears = workingDurationDays / daysInYear;
+
+                // Calculate severance based on the provided table
+                if (workingDurationDays < 120) {
+                    severanceDays = 0;
+                } else if (workingDurationYears < 1) {
+                    severanceDays = 30;
+                } else if (workingDurationYears < 3) {
+                    severanceDays = 90;
+                } else if (workingDurationYears < 6) {
+                    severanceDays = 180;
+                } else if (workingDurationYears < 10) {
+                    severanceDays = 240;
+                } else if (workingDurationYears < 20) {
+                    severanceDays = 300;
+                } else {
+                    severanceDays = 400;
+                }
+
+                workingDurationEl.textContent = `${workingDurationDays} days (${workingDurationYears.toFixed(2)} years)`;
+                severancePayEl.textContent = `${severanceDays} days of severance pay`;
+                terminationResultsEl.classList.remove('hidden');
+            }
+            
+            // --- Event Listeners ---
+            // Attaches event listeners to the buttons for user interaction.
+            calculateBtn.addEventListener('click', calculateLastDay);
+            calculateSeveranceBtn.addEventListener('click', calculateSeverancePay);
+            addHolidayBtn.addEventListener('click', addSingleHoliday);
+            loadDefaultsBtn.addEventListener('click', loadPresetHolidays);
+            
+            holidayListEl.addEventListener('click', function(e) {
+                const removeBtn = e.target.closest('.remove-holiday-btn');
+                if (removeBtn) {
+                    removeHoliday(removeBtn.dataset.holidayDate);
+                }
+            });
+
+            // --- Initial Load ---
+            // Loads any previously saved holidays when the page first loads.
+            loadHolidays();
+        });</script></body></html>
